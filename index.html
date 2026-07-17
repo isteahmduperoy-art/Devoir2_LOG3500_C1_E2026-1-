@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Station Météo — Tableau de Bord Dynamique</title>
+  <meta name="description" content="Consultez les conditions météorologiques actuelles de n'importe quelle ville dans le monde.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+
+  <!-- Photo d'arrière-plan représentant la condition météo actuelle.
+       Mise à jour dynamiquement par setBackgroundPhoto() dans app.js -->
+  <div id="weatherBg" class="weather-bg" data-current-url="https://images.unsplash.com/photo-1649231238168-1efdb4611617?auto=format&fit=crop&w=1920&q=80" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <p class="brand">
+        <span class="brand-mark" aria-hidden="true">☉</span>
+        Station Météo
+      </p>
+      <nav aria-label="Navigation principale">
+        <ul class="nav-list">
+          <li><a href="#recherche">Recherche</a></li>
+          <li><a href="#resultat">Relevé</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+<div id="recherche" class="search-section">
+      <div class="search-inner">
+        <h1 id="search-title">Le temps qu'il fait, où que ce soit</h1>
+        <p class="lead">Saisissez le nom d'une ville pour obtenir son relevé météorologique actuel.</p>
+
+        <form id="weatherForm" class="search-form" novalidate>
+          <div class="field">
+            <label for="cityInput">Nom de la ville</label>
+            <input
+              type="text"
+              id="cityInput"
+              name="city"
+              placeholder="ex. Jacmel, Paris, Tokyo…"
+              autocomplete="off"
+              aria-describedby="cityError"
+            >
+            <p id="cityError" class="field-error" hidden>Veuillez indiquer le nom d'une ville avant de lancer la recherche.</p>
+          </div>
+          <button type="submit" class="btn-submit">
+            Consulter la météo
+          </button>
+        </form>
+
+        <div id="loading" class="loading" hidden aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Chargement des données météo…</span>
+        </div>
+
+        <p id="apiError" class="api-error" role="alert" hidden></p>
+      </div>  
+    </div>
+
+    <div id="resultat" class="result-section" role="region" aria-labelledby="result-title">
+      <h1 id="result-title" class="visually-hidden">Relevé météorologique</h1>
+
+      <div id="weatherCard" class="weather-card" hidden aria-live="polite">
+        <div class="card-top">
+          <div class="place">
+          <h3 class="place-city" id="cityName">—</h3>
+         <p class="place-country" id="countryName">—</p>
+        </div>
+        <p class="updated-at">Dernier relevé : <span id="updatedAt">—</span></p>
+
+        <div class="card-main">
+          <div class="temp-display">
+            <span class="temp-value" id="temperature">—</span>
+          </div>
+
+          <div class="condition-display">
+            <!-- Image météo : une seule icône visible à la fois, celle qui
+                 correspond à la condition renvoyée par l'API (soleil, nuage,
+                 brume, pluie, neige ou orage). Gérée par setIcon() dans app.js -->
+            <div class="icon-wrap" id="iconWrap" aria-hidden="true">
+              <svg class="icon icon-sun" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="14" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                  <line x1="32" y1="4" x2="32" y2="14"/>
+                  <line x1="32" y1="50" x2="32" y2="60"/>
+                  <line x1="4" y1="32" x2="14" y2="32"/>
+                  <line x1="50" y1="32" x2="60" y2="32"/>
+                  <line x1="12" y1="12" x2="19" y2="19"/>
+                  <line x1="45" y1="45" x2="52" y2="52"/>
+                  <line x1="12" y1="52" x2="19" y2="45"/>
+                  <line x1="45" y1="19" x2="52" y2="12"/>
+                </g>
+              </svg>
+              <svg class="icon icon-cloud" viewBox="0 0 64 64">
+                <path fill="currentColor" d="M46 44H20a12 12 0 1 1 2.4-23.8A14 14 0 0 1 49 26.4 10 10 0 0 1 46 44Z"/>
+              </svg>
+              <svg class="icon icon-fog" viewBox="0 0 64 64">
+                <g stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                  <line x1="10" y1="24" x2="54" y2="24"/>
+                  <line x1="6" y1="34" x2="58" y2="34"/>
+                  <line x1="10" y1="44" x2="54" y2="44"/>
+                </g>
+              </svg>
+              <svg class="icon icon-rain" viewBox="0 0 64 64">
+                <path fill="currentColor" d="M44 34H22a11 11 0 1 1 2.2-21.8A13 13 0 0 1 47 17.6 9 9 0 0 1 44 34Z"/>
+                <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                  <line x1="22" y1="40" x2="18" y2="52"/>
+                  <line x1="34" y1="40" x2="30" y2="52"/>
+                  <line x1="46" y1="40" x2="42" y2="52"/>
+                </g>
+              </svg>
+              <svg class="icon icon-snow" viewBox="0 0 64 64">
+                <path fill="currentColor" d="M44 30H22a11 11 0 1 1 2.2-21.8A13 13 0 0 1 47 13.6 9 9 0 0 1 44 30Z"/>
+                <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                  <line x1="20" y1="40" x2="20" y2="52"/>
+                  <line x1="14" y1="46" x2="26" y2="46"/>
+                  <line x1="32" y1="40" x2="32" y2="52"/>
+                  <line x1="26" y1="46" x2="38" y2="46"/>
+                  <line x1="44" y1="40" x2="44" y2="52"/>
+                  <line x1="38" y1="46" x2="50" y2="46"/>
+                </g>
+              </svg>
+              <svg class="icon icon-storm" viewBox="0 0 64 64">
+                <path fill="currentColor" d="M44 28H22a11 11 0 1 1 2.2-21.8A13 13 0 0 1 47 11.6 9 9 0 0 1 44 28Z"/>
+                <polygon fill="currentColor" points="34,32 24,48 31,48 27,58 42,40 34,40"/>
+              </svg>
+            </div>
+            <p class="condition-label" id="statusLabel">—</p>
+          </div>
+        </div>
+
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-label">Vent</span>
+            <span class="stat-value" id="windSpeed">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <h1>Tableau Météo Dynamique </h1>
+    </p>
+    <p>Données fournies par <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+  </footer>
+
+  <script src="JS/app.js"></script>
+</body>
+</html>
